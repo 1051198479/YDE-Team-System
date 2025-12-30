@@ -1,0 +1,2454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>团队管理系统</title>
+    <style>
+        /* ==================== 全局样式 ==================== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --info: #3498db;
+            --bg-primary: #f8f9fa;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --bg-sidebar: #2c3e50;
+            --text-primary: #2c3e50;
+            --text-secondary: #7f8c8d;
+            --text-light: #ffffff;
+            --text-muted: #95a5a6;
+            --border: #e0e0e0;
+            --sidebar-width: 220px;
+            --navbar-height: 60px;
+        }
+        
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+        
+        /* ==================== 顶部导航栏 ==================== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--navbar-height);
+            background-color: var(--bg-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+        
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .navbar-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .network-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--success);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        
+        .user-info {
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+        
+        .logout-btn {
+            background-color: var(--danger);
+            color: var(--text-light);
+            border: none;
+            padding: 6px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        /* ==================== 主布局 ==================== */
+        .main-container {
+            display: flex;
+            min-height: 100vh;
+            padding-top: var(--navbar-height);
+        }
+        
+        /* ==================== 左侧菜单 ==================== */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--bg-sidebar);
+            position: fixed;
+            left: 0;
+            top: var(--navbar-height);
+            bottom: 0;
+            overflow-y: auto;
+            transition: transform 0.3s;
+        }
+        
+        .sidebar-header {
+            padding: 25px 20px 20px;
+            color: var(--text-light);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 15px;
+        }
+        
+        .sidebar-title {
+            font-size: 16px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .menu {
+            padding: 0 10px;
+        }
+        
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: var(--text-light);
+            text-decoration: none;
+            border-radius: 6px;
+            margin-bottom: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            opacity: 0.9;
+        }
+        
+        .menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            opacity: 1;
+        }
+        
+        .menu-item.active {
+            background-color: rgba(52, 152, 219, 0.2);
+            opacity: 1;
+            border-left: 3px solid var(--secondary);
+        }
+        
+        .menu-icon {
+            font-size: 18px;
+            margin-right: 12px;
+            width: 24px;
+            text-align: center;
+        }
+        
+        .menu-text {
+            font-size: 14px;
+        }
+        
+        /* ==================== 主内容区 ==================== */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 30px;
+            min-height: calc(100vh - var(--navbar-height));
+            transition: margin-left 0.3s;
+        }
+        
+        /* ==================== 欢迎区域 ==================== */
+        .welcome-section {
+            background: linear-gradient(135deg, var(--bg-secondary), #f5f7fa);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            border: 1px solid var(--border);
+        }
+        
+        .welcome-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .welcome-title {
+            font-size: 24px;
+            color: var(--primary);
+            font-weight: bold;
+        }
+        
+        .welcome-subtitle {
+            font-size: 16px;
+            color: var(--text-secondary);
+        }
+        
+        .current-date {
+            font-size: 16px;
+            color: var(--secondary);
+            font-weight: bold;
+        }
+        
+        /* ==================== 快捷操作 ==================== */
+        .section-title {
+            font-size: 20px;
+            color: var(--primary);
+            margin: 40px 0 20px 0;
+            font-weight: bold;
+        }
+        
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .action-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid var(--border);
+            position: relative;
+        }
+        
+        .action-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        .action-icon {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+        
+        .action-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+        
+        .action-desc {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        .action-btn {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s;
+        }
+        
+        .action-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: var(--warning);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        /* ==================== 指标卡片 ==================== */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .metric-card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: left;
+            border-top: 4px solid var(--secondary);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .metric-icon {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+        
+        .metric-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .metric-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        /* ==================== 卡片组件 ==================== */
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            margin-bottom: 20px;
+            border: 1px solid var(--border);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .card-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--primary);
+        }
+        
+        /* ==================== 表格样式 ==================== */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background-color: var(--bg-card);
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        .data-table th {
+            background-color: var(--bg-primary);
+            padding: 12px 15px;
+            text-align: left;
+            font-weight: bold;
+            color: var(--text-primary);
+            border-bottom: 2px solid var(--border);
+            white-space: nowrap;
+        }
+        
+        .data-table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+        
+        .data-table tr:hover {
+            background-color: var(--bg-primary);
+        }
+        
+        /* ==================== 按钮样式 ==================== */
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            justify-content: center;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        /* ==================== 表单样式 ==================== */
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        /* ==================== 响应式设计 ==================== */
+        @media (max-width: 1024px) {
+            .quick-actions {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .card-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .navbar {
+                padding: 0 15px;
+            }
+            
+            .main-content {
+                padding: 20px 15px;
+            }
+            
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .welcome-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+        
+        /* ==================== 模态框样式 ==================== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            padding: 20px;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalFadeIn 0.3s ease-out;
+        }
+        
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            margin: 0;
+            color: var(--primary);
+            font-size: 20px;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+        
+        .modal-close:hover {
+            background-color: var(--bg-primary);
+        }
+        
+        .modal-body {
+            padding: 25px;
+        }
+        
+        .modal-footer {
+            padding: 20px 25px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <nav class="navbar">
+        <div class="navbar-left">
+            <div class="navbar-title">团队管理系统</div>
+        </div>
+        
+        <div class="navbar-right">
+            <div class="network-status">
+                <span class="status-dot"></span>
+                <span id="networkStatus">已连接</span>
+            </div>
+            <div class="user-info" id="userInfo">加载中...</div>
+            <button class="logout-btn" onclick="logout()">退出</button>
+        </div>
+    </nav>
+    
+    <!-- 主容器 -->
+    <div class="main-container">
+        <!-- 左侧菜单 -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-title">
+                    <span>🏠</span>
+                    <span>系统菜单</span>
+                </div>
+            </div>
+            
+            <div class="menu">
+                <div class="menu-item active" onclick="loadModule('dashboard')">
+                    <span class="menu-icon">🏠</span>
+                    <span class="menu-text">首页</span>
+                </div>
+                
+                <div class="menu-item" onclick="loadModule('personnel')">
+                    <span class="menu-icon">👥</span>
+                    <span class="menu-text">员工档案</span>
+                </div>
+                
+                <div class="menu-item" onclick="loadModule('attendance')">
+                    <span class="menu-icon">📅</span>
+                    <span class="menu-text">考勤管理</span>
+                </div>
+                
+                <div class="menu-item" onclick="loadModule('leave')">
+                    <span class="menu-icon">📝</span>
+                    <span class="menu-text">请假管理</span>
+                </div>
+                
+                <div class="menu-item" onclick="loadModule('grape')">
+                    <span class="menu-icon">🍇</span>
+                    <span class="menu-text">葡萄图视图</span>
+                </div>
+                
+                <div class="menu-item" onclick="loadModule('issues')">
+                    <span class="menu-icon">⚠️</span>
+                    <span class="menu-text">问题追踪</span>
+                </div>
+                
+                <div class="menu-item" onclick="loadModule('skills')">
+                    <span class="menu-icon">🎯</span>
+                    <span class="menu-text">技能培训</span>
+                </div>
+                
+                <div id="adminMenuItem" class="menu-item" style="display: none;" onclick="loadModule('users')">
+                    <span class="menu-icon">👤</span>
+                    <span class="menu-text">用户管理</span>
+                </div>
+            </div>
+        </aside>
+        
+        <!-- 主内容区 -->
+        <main class="main-content" id="mainContent">
+            <!-- 这里的内容会被JavaScript动态加载 -->
+            <div id="contentArea">
+                <!-- 默认显示首页 -->
+                <div class="welcome-section">
+                    <div class="welcome-header">
+                        <div>
+                            <h1 class="welcome-title" id="welcomeTitle">加载中...</h1>
+                            <div class="welcome-subtitle">团队管理系统欢迎您</div>
+                        </div>
+                        <div class="current-date" id="currentDate"></div>
+                    </div>
+                </div>
+                
+                <!-- 快捷操作 -->
+                <h2 class="section-title">快捷操作</h2>
+                <div class="quick-actions">
+                    <div class="action-card" onclick="loadModule('personnel')">
+                        <div class="action-icon">👥</div>
+                        <div class="action-title">员工档案</div>
+                        <div class="action-desc">查看和管理员工信息，支持导入导出Excel数据</div>
+                        <button class="action-btn">进入</button>
+                    </div>
+                    
+                    <div class="action-card" onclick="loadModule('leave')">
+                        <div class="action-icon">📝</div>
+                        <div class="action-title">请假审批</div>
+                        <div class="action-desc">处理员工请假申请，查看请假记录</div>
+                        <div class="badge" id="pendingLeaveBadge">3</div>
+                        <button class="action-btn">处理</button>
+                    </div>
+                    
+                    <div class="action-card" onclick="loadModule('handover')">
+                        <div class="action-icon">🔄</div>
+                        <div class="action-title">工作交接</div>
+                        <div class="action-desc">班次交接和工作任务传递，确保生产连续性</div>
+                        <button class="action-btn">进入</button>
+                    </div>
+                    
+                    <div class="action-card" onclick="loadModule('production')">
+                        <div class="action-icon">📊</div>
+                        <div class="action-title">生产报告</div>
+                        <div class="action-desc">查看生产数据和分析报告，支持图表展示</div>
+                        <button class="action-btn">查看</button>
+                    </div>
+                </div>
+                
+                <!-- HRM指标 -->
+                <h2 class="section-title">HRM指标</h2>
+                <div class="metrics-grid">
+                    <div class="metric-card" style="border-top-color: #3498db;">
+                        <div class="metric-icon">👥</div>
+                        <div class="metric-value" id="totalEmployees">56</div>
+                        <div class="metric-label">在职员工</div>
+                    </div>
+                    
+                    <div class="metric-card" style="border-top-color: #27ae60;">
+                        <div class="metric-icon">📅</div>
+                        <div class="metric-value" id="attendanceRate">95.5%</div>
+                        <div class="metric-label">本月出勤率</div>
+                    </div>
+                    
+                    <div class="metric-card" style="border-top-color: #f39c12;">
+                        <div class="metric-icon">🎯</div>
+                        <div class="metric-value" id="skillMastery">76.4%</div>
+                        <div class="metric-label">技能掌握率</div>
+                    </div>
+                    
+                    <div class="metric-card" style="border-top-color: #1abc9c;">
+                        <div class="metric-icon">😊</div>
+                        <div class="metric-value" id="satisfactionRate">85.2%</div>
+                        <div class="metric-label">员工满意度</div>
+                    </div>
+                </div>
+                
+                <!-- 数据统计图表 -->
+                <div class="card">
+                    <h2 class="card-title">数据统计</h2>
+                    <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <div style="font-size: 48px; margin-bottom: 20px;">📊</div>
+                        <h3>图表功能开发中</h3>
+                        <p>这里将显示部门人数分布和问题类型分布图表</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- JavaScript -->
+    <script>
+        // ==================== 全局变量 ====================
+        let currentUser = null;
+        let currentModule = 'dashboard';
+        let currentPage = 1;
+        const pageSize = 10;
+        let filteredEmployees = [];
+        
+        // ==================== 模拟数据 ====================
+        const mockData = {
+            employees: [
+                { 
+                    id: 'VM001', 
+                    name: '李策', 
+                    department: 'VM', 
+                    position: 'Leader', 
+                    shift: 'A', 
+                    hireDate: '2024-01-15', 
+                    status: '在职',
+                    phone: '13800138001',
+                    email: 'li.ce@yde.com',
+                    originProvince: '北京',
+                    originCity: '北京市',
+                    birthDate: '1990-05-15',
+                    education: '本科'
+                },
+                { 
+                    id: 'VM002', 
+                    name: '孙建红', 
+                    department: 'VM', 
+                    position: '作业员', 
+                    shift: 'B', 
+                    hireDate: '2024-02-20', 
+                    status: '在职',
+                    phone: '13800138002',
+                    email: 'sun.jianhong@yde.com',
+                    originProvince: '河北',
+                    originCity: '石家庄',
+                    birthDate: '1992-08-20',
+                    education: '大专'
+                },
+                { 
+                    id: 'SMT001', 
+                    name: '马天超', 
+                    department: 'SMT', 
+                    position: '技术员', 
+                    shift: 'A', 
+                    hireDate: '2024-03-10', 
+                    status: '在职',
+                    phone: '13800138003',
+                    email: 'ma.tianchao@yde.com',
+                    originProvince: '江苏',
+                    originCity: '南京',
+                    birthDate: '1991-11-05',
+                    education: '大专'
+                },
+                { 
+                    id: 'SMT002', 
+                    name: '张卫卫', 
+                    department: 'SMT', 
+                    position: '技术员', 
+                    shift: 'B', 
+                    hireDate: '2024-03-15', 
+                    status: '在职',
+                    phone: '13800138004',
+                    email: 'zhang.weiwei@yde.com',
+                    originProvince: '浙江',
+                    originCity: '杭州',
+                    birthDate: '1993-03-22',
+                    education: '高中'
+                },
+                { 
+                    id: 'Wash001', 
+                    name: '朱莹莹', 
+                    department: 'Wash', 
+                    position: '操作员', 
+                    shift: 'A', 
+                    hireDate: '2024-04-01', 
+                    status: '在职',
+                    phone: '13800138005',
+                    email: 'zhu.yingying@yde.com',
+                    originProvince: '广东',
+                    originCity: '广州',
+                    birthDate: '1994-07-30',
+                    education: '中专'
+                },
+                { 
+                    id: 'Wash002', 
+                    name: '朱国洲', 
+                    department: 'Wash', 
+                    position: '操作员', 
+                    shift: 'B', 
+                    hireDate: '2024-04-05', 
+                    status: '休假',
+                    phone: '13800138006',
+                    email: 'zhu.guozhou@yde.com',
+                    originProvince: '四川',
+                    originCity: '成都',
+                    birthDate: '1990-12-12',
+                    education: '初中'
+                },
+                { 
+                    id: 'MFG001', 
+                    name: '徐永刚', 
+                    department: 'MFG', 
+                    position: '工程师', 
+                    shift: 'A', 
+                    hireDate: '2024-05-10', 
+                    status: '在职',
+                    phone: '13800138007',
+                    email: 'xu.yonggang@yde.com',
+                    originProvince: '上海',
+                    originCity: '上海市',
+                    birthDate: '1988-06-18',
+                    education: '本科'
+                },
+                { 
+                    id: 'VM003', 
+                    name: '王明', 
+                    department: 'VM', 
+                    position: '作业员', 
+                    shift: 'A', 
+                    hireDate: '2024-06-01', 
+                    status: '在职',
+                    phone: '13800138008',
+                    email: 'wang.ming@yde.com',
+                    originProvince: '山东',
+                    originCity: '济南',
+                    birthDate: '1995-02-14',
+                    education: '高中'
+                },
+                { 
+                    id: 'SMT003', 
+                    name: '刘芳', 
+                    department: 'SMT', 
+                    position: '质检员', 
+                    shift: 'B', 
+                    hireDate: '2024-06-15', 
+                    status: '在职',
+                    phone: '13800138009',
+                    email: 'liu.fang@yde.com',
+                    originProvince: '河南',
+                    originCity: '郑州',
+                    birthDate: '1993-09-08',
+                    education: '大专'
+                },
+                { 
+                    id: 'Wash003', 
+                    name: '陈伟', 
+                    department: 'Wash', 
+                    position: '操作员', 
+                    shift: 'A', 
+                    hireDate: '2024-07-01', 
+                    status: '离职',
+                    phone: '13800138010',
+                    email: 'chen.wei@yde.com',
+                    originProvince: '湖南',
+                    originCity: '长沙',
+                    birthDate: '1992-04-25',
+                    education: '中专'
+                }
+            ],
+            attendance: [
+                { date: '2025-01-21', employeeId: 'SMT001', name: '马天超', status: '正常', shift: 'A', hours: 8 },
+                { date: '2025-01-21', employeeId: 'VM001', name: '李策', status: '正常', shift: 'A', hours: 8 },
+                { date: '2025-01-21', employeeId: 'VM002', name: '孙建红', status: '请假', shift: 'B', hours: 0 }
+            ],
+            leaveRequests: [
+                { id: 'L001', employeeId: 'VM002', name: '孙建红', type: '事假', startDate: '2025-01-21', endDate: '2025-01-22', status: '待审批' },
+                { id: 'L002', employeeId: 'SMT002', name: '张卫卫', type: '病假', startDate: '2025-01-22', endDate: '2025-01-23', status: '待审批' },
+                { id: 'L003', employeeId: 'Wash001', name: '朱莹莹', type: '调休', startDate: '2025-01-23', endDate: '2025-01-24', status: '待审批' }
+            ],
+            issues: [
+                { id: 'P001', date: '2025-01-21', location: 'Wash03', type: '系统漏做', person: '马天超', status: '已解决', priority: '高' }
+            ]
+        };
+        
+        // ==================== 页面初始化 ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('页面加载完成');
+            
+            // 1. 检查登录状态
+            if (!checkLoginStatus()) return;
+            
+            // 2. 初始化用户信息
+            initUserInfo();
+            
+            // 3. 初始化日期
+            initCurrentDate();
+            
+            // 4. 更新待处理事项
+            updatePendingBadges();
+            
+            // 5. 设置网络状态
+            initNetworkStatus();
+            
+            // 6. 绑定事件
+            bindEvents();
+            
+            // 7. 显示欢迎消息（如果从登录页跳转过来）
+            showWelcomeMessage();
+        });
+        
+        // ==================== 核心函数 ====================
+        
+        // 检查登录状态
+        function checkLoginStatus() {
+            try {
+                const userData = localStorage.getItem('currentUser');
+                
+                if (!userData) {
+                    // 未登录，跳转到登录页
+                    alert('请先登录系统');
+                    window.location.href = 'login.html';
+                    return false;
+                }
+                
+                currentUser = JSON.parse(userData);
+                console.log('当前用户:', currentUser);
+                return true;
+                
+            } catch (error) {
+                console.error('检查登录状态失败:', error);
+                window.location.href = 'login.html';
+                return false;
+            }
+        }
+        
+        // 初始化用户信息
+        function initUserInfo() {
+            if (!currentUser) return;
+            
+            // 更新页面标题
+            document.title = `团队管理系统 - ${currentUser.name} (${currentUser.department})`;
+            
+            // 更新欢迎标题
+            document.getElementById('welcomeTitle').textContent = `欢迎回来，${currentUser.name}！`;
+            
+            // 更新用户信息显示
+            document.getElementById('userInfo').textContent = 
+                `${currentUser.name} (${currentUser.department})`;
+            
+            // 显示管理员菜单
+            if (currentUser.role === 'admin') {
+                document.getElementById('adminMenuItem').style.display = 'flex';
+            }
+        }
+        
+        // 初始化当前日期
+        function initCurrentDate() {
+            const now = new Date();
+            const options = { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric',
+                weekday: 'long'
+            };
+            const dateStr = now.toLocaleDateString('zh-CN', options);
+            document.getElementById('currentDate').textContent = dateStr;
+        }
+        
+        // 更新待处理事项
+        function updatePendingBadges() {
+            const pendingLeave = mockData.leaveRequests.filter(req => req.status === '待审批').length;
+            document.getElementById('pendingLeaveBadge').textContent = pendingLeave;
+            
+            // 更新员工总数
+            document.getElementById('totalEmployees').textContent = mockData.employees.length;
+        }
+        
+        // 初始化网络状态
+        function initNetworkStatus() {
+            // 模拟网络状态
+            const isConnected = Math.random() > 0.2; // 80%的概率显示已连接
+            
+            const statusDot = document.querySelector('.status-dot');
+            const statusText = document.getElementById('networkStatus');
+            
+            if (isConnected) {
+                statusDot.style.backgroundColor = '#27ae60';
+                statusText.textContent = '已连接';
+            } else {
+                statusDot.style.backgroundColor = '#e74c3c';
+                statusText.textContent = '未连接';
+                statusDot.style.animation = 'none';
+            }
+            
+            // 每20秒更新一次状态
+            setTimeout(initNetworkStatus, 20000);
+        }
+        
+        // 显示欢迎消息
+        function showWelcomeMessage() {
+            const fromLogin = localStorage.getItem('fromLogin');
+            if (fromLogin === 'true') {
+                // 显示一个短暂的成功提示
+                showToast(`欢迎回来，${currentUser.name}！`);
+                localStorage.removeItem('fromLogin');
+            }
+        }
+        
+        // ==================== 模块加载函数 ====================
+        
+        function loadModule(moduleName) {
+            if (!checkLoginStatus()) return;
+            
+            console.log(`加载模块: ${moduleName}`);
+            currentModule = moduleName;
+            
+            // 更新菜单激活状态
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // 激活当前菜单项
+            const activeItems = document.querySelectorAll(`.menu-item[onclick*="${moduleName}"]`);
+            activeItems.forEach(item => item.classList.add('active'));
+            
+            // 根据模块名称加载内容
+            switch(moduleName) {
+                case 'dashboard':
+                    showDashboard();
+                    break;
+                    
+                case 'personnel':
+                    showPersonnel();
+                    break;
+                    
+                case 'attendance':
+                    showAttendance();
+                    break;
+                    
+                case 'leave':
+                    showLeave();
+                    break;
+                    
+                case 'grape':
+                    showGrapeChart();
+                    break;
+                    
+                case 'issues':
+                    showIssues();
+                    break;
+                    
+                case 'skills':
+                    showSkills();
+                    break;
+                    
+                case 'users':
+                    showUserManagement();
+                    break;
+                    
+                default:
+                    showDefaultModule(moduleName);
+            }
+        }
+        
+        // ==================== 各模块显示函数 ====================
+        
+        function showDashboard() {
+            document.getElementById('contentArea').innerHTML = `
+                <div class="welcome-section">
+                    <div class="welcome-header">
+                        <div>
+                            <h1 class="welcome-title">欢迎回来，${currentUser.name}！</h1>
+                            <div class="welcome-subtitle">团队管理系统欢迎您</div>
+                        </div>
+                        <div class="current-date" id="currentDate">${new Date().toLocaleDateString('zh-CN', { 
+                            year: 'numeric', 
+                            month: 'long', 
+                            day: 'numeric',
+                            weekday: 'long'
+                        })}</div>
+                    </div>
+                </div>
+                
+                <h2 class="section-title">快捷操作</h2>
+                <div class="quick-actions">
+                    <div class="action-card" onclick="loadModule('personnel')">
+                        <div class="action-icon">👥</div>
+                        <div class="action-title">员工档案</div>
+                        <div class="action-desc">查看和管理员工信息，支持导入导出Excel数据</div>
+                        <button class="action-btn">进入</button>
+                    </div>
+                    
+                    <div class="action-card" onclick="loadModule('leave')">
+                        <div class="action-icon">📝</div>
+                        <div class="action-title">请假审批</div>
+                        <div class="action-desc">处理员工请假申请，查看请假记录</div>
+                        <div class="badge" id="pendingLeaveBadge">${mockData.leaveRequests.filter(req => req.status === '待审批').length}</div>
+                        <button class="action-btn">处理</button>
+                    </div>
+                    
+                    <div class="action-card" onclick="loadModule('handover')">
+                        <div class="action-icon">🔄</div>
+                        <div class="action-title">工作交接</div>
+                        <div class="action-desc">班次交接和工作任务传递，确保生产连续性</div>
+                        <button class="action-btn">进入</button>
+                    </div>
+                    
+                    <div class="action-card" onclick="loadModule('production')">
+                        <div class="action-icon">📊</div>
+                        <div class="action-title">生产报告</div>
+                        <div class="action-desc">查看生产数据和分析报告，支持图表展示</div>
+                        <button class="action-btn">查看</button>
+                    </div>
+                </div>
+                
+                <h2 class="section-title">HRM指标</h2>
+                <div class="metrics-grid">
+                    <div class="metric-card" style="border-top-color: #3498db;">
+                        <div class="metric-icon">👥</div>
+                        <div class="metric-value">${mockData.employees.length}</div>
+                        <div class="metric-label">在职员工</div>
+                    </div>
+                    
+                    <div class="metric-card" style="border-top-color: #27ae60;">
+                        <div class="metric-icon">📅</div>
+                        <div class="metric-value">95.5%</div>
+                        <div class="metric-label">本月出勤率</div>
+                    </div>
+                    
+                    <div class="metric-card" style="border-top-color: #f39c12;">
+                        <div class="metric-icon">🎯</div>
+                        <div class="metric-value">76.4%</div>
+                        <div class="metric-label">技能掌握率</div>
+                    </div>
+                    
+                    <div class="metric-card" style="border-top-color: #1abc9c;">
+                        <div class="metric-icon">😊</div>
+                        <div class="metric-value">85.2%</div>
+                        <div class="metric-label">员工满意度</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h2 class="card-title">数据统计</h2>
+                    <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <div style="font-size: 48px; margin-bottom: 20px;">📊</div>
+                        <h3>图表功能开发中</h3>
+                        <p>这里将显示部门人数分布和问题类型分布图表</p>
+                    </div>
+                </div>
+            `;
+            
+            // 重新初始化日期显示
+            initCurrentDate();
+        }
+        
+        function showPersonnel() {
+            document.getElementById('contentArea').innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">👥 员工档案管理</h2>
+                        <div style="display: flex; gap: 10px;">
+                            <button class="btn btn-secondary" onclick="exportEmployees()">
+                                📤 导出数据
+                            </button>
+                            <button class="btn btn-secondary" onclick="importEmployees()">
+                                📥 导入数据
+                            </button>
+                            <button class="btn btn-primary" onclick="showAddEmployeeForm()">
+                                ➕ 新增员工
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 搜索和筛选工具栏 -->
+                    <div style="margin-bottom: 20px; padding: 15px; background-color: var(--bg-primary); border-radius: 8px;">
+                        <div style="display: flex; gap: 15px; align-items: center; flex-wrap: wrap;">
+                            <div style="flex: 1; min-width: 300px;">
+                                <input type="text" id="searchInput" 
+                                       placeholder="🔍 搜索员工姓名、工号、部门或职位..." 
+                                       class="form-control"
+                                       onkeyup="if(event.keyCode===13) searchEmployees()">
+                            </div>
+                            
+                            <select id="departmentFilter" class="form-control" style="width: 120px;">
+                                <option value="">所有部门</option>
+                                <option value="VM">VM</option>
+                                <option value="SMT">SMT</option>
+                                <option value="Wash">Wash</option>
+                                <option value="MFG">MFG</option>
+                            </select>
+                            
+                            <select id="statusFilter" class="form-control" style="width: 100px;">
+                                <option value="">所有状态</option>
+                                <option value="在职">在职</option>
+                                <option value="离职">离职</option>
+                                <option value="休假">休假</option>
+                            </select>
+                            
+                            <button class="btn btn-primary" onclick="searchEmployees()" style="white-space: nowrap;">
+                                搜索
+                            </button>
+                            
+                            <button class="btn btn-secondary" onclick="resetFilters()" style="white-space: nowrap;">
+                                重置
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 员工统计卡片 -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                        <div style="background: linear-gradient(135deg, var(--secondary), #2980b9); color: white; padding: 15px; border-radius: 8px;">
+                            <div style="font-size: 24px; font-weight: bold;">${mockData.employees.length}</div>
+                            <div>总员工数</div>
+                        </div>
+                        <div style="background: linear-gradient(135deg, var(--success), #229954); color: white; padding: 15px; border-radius: 8px;">
+                            <div style="font-size: 24px; font-weight: bold;">${mockData.employees.filter(e => e.status === '在职').length}</div>
+                            <div>在职员工</div>
+                        </div>
+                        <div style="background: linear-gradient(135deg, var(--warning), #d68910); color: white; padding: 15px; border-radius: 8px;">
+                            <div style="font-size: 24px; font-weight: bold;">${mockData.employees.filter(e => e.department === 'VM').length}</div>
+                            <div>VM部门</div>
+                        </div>
+                        <div style="background: linear-gradient(135deg, #9b59b6, #8e44ad); color: white; padding: 15px; border-radius: 8px;">
+                            <div style="font-size: 24px; font-weight: bold;">${mockData.employees.filter(e => e.shift === 'A').length}</div>
+                            <div>A班员工</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 员工表格 -->
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>工号</th>
+                                    <th>姓名</th>
+                                    <th>部门</th>
+                                    <th>职位</th>
+                                    <th>班次</th>
+                                    <th>入职日期</th>
+                                    <th>状态</th>
+                                    <th style="width: 200px;">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employeeTableBody">
+                                <!-- 员工数据会通过JavaScript动态填充 -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- 分页和信息 -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--border);">
+                        <div style="color: var(--text-secondary);">
+                            显示 <span id="displayCount">0</span> 条，共 <span id="totalCount">0</span> 条记录
+                        </div>
+                        <div style="display: flex; gap: 5px;">
+                            <button class="btn btn-secondary" onclick="prevPage()" id="prevBtn">上一页</button>
+                            <span style="padding: 8px 12px; background-color: var(--bg-primary); border-radius: 4px;">
+                                第 <span id="currentPageNum">1</span> 页
+                            </span>
+                            <button class="btn btn-secondary" onclick="nextPage()" id="nextBtn">下一页</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 新增员工表单容器（初始隐藏） -->
+                <div id="addEmployeeFormContainer"></div>
+            `;
+            
+            loadEmployeeTable();
+        }
+        
+        // ==================== 员工管理相关函数 ====================
+        
+        function loadEmployeeTable() {
+            const tbody = document.getElementById('employeeTableBody');
+            const totalCountSpan = document.getElementById('totalCount');
+            const displayCountSpan = document.getElementById('displayCount');
+            const currentPageSpan = document.getElementById('currentPageNum');
+            
+            // 应用筛选
+            applyFilters();
+            
+            // 计算分页
+            const totalPages = Math.ceil(filteredEmployees.length / pageSize);
+            const startIndex = (currentPage - 1) * pageSize;
+            const endIndex = Math.min(startIndex + pageSize, filteredEmployees.length);
+            const pageData = filteredEmployees.slice(startIndex, endIndex);
+            
+            // 渲染表格
+            let html = '';
+            if (pageData.length === 0) {
+                html = `
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <div style="font-size: 48px; margin-bottom: 10px;">👥</div>
+                        <h3>暂无员工数据</h3>
+                        <p>点击"新增员工"按钮添加第一个员工</p>
+                    </td>
+                </tr>`;
+            } else {
+                pageData.forEach(employee => {
+                    // 确定状态颜色
+                    let statusColor = '';
+                    let statusBg = '';
+                    switch(employee.status) {
+                        case '在职': 
+                            statusColor = 'var(--success)'; 
+                            statusBg = 'rgba(39, 174, 96, 0.1)';
+                            break;
+                        case '离职': 
+                            statusColor = 'var(--danger)'; 
+                            statusBg = 'rgba(231, 76, 60, 0.1)';
+                            break;
+                        case '休假': 
+                            statusColor = 'var(--warning)'; 
+                            statusBg = 'rgba(243, 156, 18, 0.1)';
+                            break;
+                        default: 
+                            statusColor = 'var(--text-secondary)'; 
+                            statusBg = 'rgba(149, 165, 166, 0.1)';
+                    }
+                    
+                    // 确定部门颜色
+                    let deptColor = '';
+                    switch(employee.department) {
+                        case 'VM': deptColor = '#3498db'; break;
+                        case 'SMT': deptColor = '#9b59b6'; break;
+                        case 'Wash': deptColor = '#1abc9c'; break;
+                        case 'MFG': deptColor = '#e74c3c'; break;
+                        default: deptColor = 'var(--text-secondary)';
+                    }
+                    
+                    html += `
+                    <tr>
+                        <td>
+                            <div style="font-weight: bold; color: var(--primary);">${employee.id}</div>
+                        </td>
+                        <td>
+                            <div style="font-weight: bold;">${employee.name}</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">${employee.email || '无邮箱'}</div>
+                        </td>
+                        <td>
+                            <span style="display: inline-block; padding: 3px 8px; background-color: ${deptColor}20; color: ${deptColor}; border-radius: 4px; font-size: 12px; font-weight: bold;">
+                                ${employee.department}
+                            </span>
+                        </td>
+                        <td>${employee.position}</td>
+                        <td>
+                            <span style="display: inline-block; padding: 3px 8px; background-color: ${employee.shift === 'A' ? '#3498db20' : '#e74c3c20'}; color: ${employee.shift === 'A' ? '#3498db' : '#e74c3c'}; border-radius: 4px; font-size: 12px; font-weight: bold;">
+                                ${employee.shift}班
+                            </span>
+                        </td>
+                        <td>${employee.hireDate}</td>
+                        <td>
+                            <span style="display: inline-block; padding: 5px 10px; background-color: ${statusBg}; color: ${statusColor}; border-radius: 4px; font-weight: bold; font-size: 12px;">
+                                ${employee.status}
+                            </span>
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 5px;">
+                                <button class="btn btn-primary" onclick="viewEmployee('${employee.id}')" style="padding: 4px 8px; font-size: 12px; flex: 1;">
+                                    👁️ 查看
+                                </button>
+                                <button class="btn btn-secondary" onclick="editEmployee('${employee.id}')" style="padding: 4px 8px; font-size: 12px; flex: 1;">
+                                    ✏️ 编辑
+                                </button>
+                                <button class="btn btn-danger" onclick="deleteEmployee('${employee.id}')" style="padding: 4px 8px; font-size: 12px; flex: 1;">
+                                    🗑️ 删除
+                                </button>
+                            </div>
+                        </td>
+                    </tr>`;
+                });
+            }
+            
+            tbody.innerHTML = html;
+            
+            // 更新统计信息
+            totalCountSpan.textContent = filteredEmployees.length;
+            displayCountSpan.textContent = pageData.length;
+            currentPageSpan.textContent = currentPage;
+            
+            // 更新分页按钮状态
+            updatePaginationButtons(totalPages);
+        }
+        
+        function applyFilters() {
+            const searchKeyword = document.getElementById('searchInput')?.value.toLowerCase() || '';
+            const department = document.getElementById('departmentFilter')?.value || '';
+            const status = document.getElementById('statusFilter')?.value || '';
+            
+            filteredEmployees = mockData.employees.filter(employee => {
+                // 搜索筛选
+                const matchSearch = !searchKeyword || 
+                    employee.id.toLowerCase().includes(searchKeyword) ||
+                    employee.name.toLowerCase().includes(searchKeyword) ||
+                    employee.department.toLowerCase().includes(searchKeyword) ||
+                    employee.position.toLowerCase().includes(searchKeyword);
+                
+                // 部门筛选
+                const matchDepartment = !department || employee.department === department;
+                
+                // 状态筛选
+                const matchStatus = !status || employee.status === status;
+                
+                return matchSearch && matchDepartment && matchStatus;
+            });
+        }
+        
+        function searchEmployees() {
+            currentPage = 1;
+            loadEmployeeTable();
+        }
+        
+        function resetFilters() {
+            if (document.getElementById('searchInput')) {
+                document.getElementById('searchInput').value = '';
+            }
+            if (document.getElementById('departmentFilter')) {
+                document.getElementById('departmentFilter').value = '';
+            }
+            if (document.getElementById('statusFilter')) {
+                document.getElementById('statusFilter').value = '';
+            }
+            currentPage = 1;
+            loadEmployeeTable();
+        }
+        
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                loadEmployeeTable();
+            }
+        }
+        
+        function nextPage() {
+            const totalPages = Math.ceil(filteredEmployees.length / pageSize);
+            if (currentPage < totalPages) {
+                currentPage++;
+                loadEmployeeTable();
+            }
+        }
+        
+        function updatePaginationButtons(totalPages) {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            
+            if (prevBtn) {
+                prevBtn.disabled = currentPage <= 1;
+                prevBtn.style.opacity = currentPage <= 1 ? '0.5' : '1';
+            }
+            
+            if (nextBtn) {
+                nextBtn.disabled = currentPage >= totalPages;
+                nextBtn.style.opacity = currentPage >= totalPages ? '0.5' : '1';
+            }
+        }
+        
+        // ==================== 员工操作函数 ====================
+        
+        function showAddEmployeeForm() {
+            const container = document.getElementById('addEmployeeFormContainer');
+            
+            container.innerHTML = `
+                <div class="card" style="margin-top: 20px; animation: modalFadeIn 0.3s ease-out;">
+                    <div class="card-header">
+                        <h2 class="card-title">➕ 新增员工</h2>
+                        <button class="btn btn-secondary" onclick="closeAddEmployeeForm()">
+                            ✕ 关闭
+                        </button>
+                    </div>
+                    
+                    <div class="card-body">
+                        <form id="employeeForm" onsubmit="return saveEmployee(event)">
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 20px;">
+                                <!-- 第一列 -->
+                                <div>
+                                    <div class="form-group">
+                                        <label>工号 *</label>
+                                        <input type="text" id="empId" required class="form-control"
+                                               placeholder="如：VM001">
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label>姓名 *</label>
+                                        <input type="text" id="empName" required class="form-control"
+                                               placeholder="请输入员工姓名">
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label>部门 *</label>
+                                        <select id="empDept" required class="form-control">
+                                            <option value="">选择部门</option>
+                                            <option value="VM">VM</option>
+                                            <option value="SMT">SMT</option>
+                                            <option value="Wash">Wash</option>
+                                            <option value="MFG">MFG</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label>职位 *</label>
+                                        <input type="text" id="empPosition" required class="form-control"
+                                               placeholder="如：作业员、技术员">
+                                    </div>
+                                </div>
+                                
+                                <!-- 第二列 -->
+                                <div>
+                                    <div class="form-group">
+                                        <label>班次 *</label>
+                                        <div style="display: flex; gap: 20px; margin-top: 5px;">
+                                            <label style="display: flex; align-items: center; gap: 5px;">
+                                                <input type="radio" name="shift" value="A" checked> A班
+                                            </label>
+                                            <label style="display: flex; align-items: center; gap: 5px;">
+                                                <input type="radio" name="shift" value="B"> B班
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label>入职日期 *</label>
+                                        <input type="date" id="empHireDate" required class="form-control"
+                                               value="${new Date().toISOString().split('T')[0]}">
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label>状态 *</label>
+                                        <select id="empStatus" required class="form-control">
+                                            <option value="在职">在职</option>
+                                            <option value="离职">离职</option>
+                                            <option value="休假">休假</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label>联系电话</label>
+                                        <input type="tel" id="empPhone" class="form-control"
+                                               placeholder="13800138000">
+                                    </div>
+                                </div>
+                                
+                                <!-- 第三列 -->
+                                <div>
+                                    <div class="form-group">
+                                        <label>邮箱</label>
+                                        <input type="email" id="empEmail" class="form-control"
+                                               placeholder="name@yde.com">
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label>籍贯省</label>
+                                        <input type="text" id="empProvince" class="form-control"
+                                               placeholder="如：北京">
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label>籍贯市</label>
+                                        <input type="text" id="empCity" class="form-control"
+                                               placeholder="如：北京市">
+                                    </div>
+                                    
+                                    <div class="form-group">
+                                        <label>学历</label>
+                                        <select id="empEducation" class="form-control">
+                                            <option value="">选择学历</option>
+                                            <option value="初中">初中</option>
+                                            <option value="高中">高中</option>
+                                            <option value="中专">中专</option>
+                                            <option value="大专">大专</option>
+                                            <option value="本科">本科</option>
+                                            <option value="硕士">硕士</option>
+                                            <option value="博士">博士</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>备注</label>
+                                <textarea id="empRemark" rows="3" class="form-control"
+                                          placeholder="可输入其他备注信息"></textarea>
+                            </div>
+                            
+                            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                                <button type="submit" class="btn btn-primary" style="flex: 1;">
+                                    💾 保存员工信息
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="closeAddEmployeeForm()" style="flex: 1;">
+                                    ❌ 取消
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            
+            // 滚动到表单位置
+            container.scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        function closeAddEmployeeForm() {
+            document.getElementById('addEmployeeFormContainer').innerHTML = '';
+        }
+        
+        function saveEmployee(event) {
+            event.preventDefault();
+            
+            // 收集表单数据
+            const employeeData = {
+                id: document.getElementById('empId').value,
+                name: document.getElementById('empName').value,
+                department: document.getElementById('empDept').value,
+                position: document.getElementById('empPosition').value,
+                shift: document.querySelector('input[name="shift"]:checked').value,
+                hireDate: document.getElementById('empHireDate').value,
+                status: document.getElementById('empStatus').value,
+                phone: document.getElementById('empPhone').value || '',
+                email: document.getElementById('empEmail').value || '',
+                originProvince: document.getElementById('empProvince').value || '',
+                originCity: document.getElementById('empCity').value || '',
+                education: document.getElementById('empEducation').value || '',
+                remark: document.getElementById('empRemark').value || ''
+            };
+            
+            // 验证工号是否已存在
+            const existingEmployee = mockData.employees.find(emp => emp.id === employeeData.id);
+            if (existingEmployee) {
+                alert(`工号 ${employeeData.id} 已存在！`);
+                return false;
+            }
+            
+            // 添加到模拟数据
+            mockData.employees.push(employeeData);
+            
+            // 显示成功消息
+            showToast(`员工 ${employeeData.name} 添加成功！`, 'success');
+            
+            // 关闭表单
+            closeAddEmployeeForm();
+            
+            // 刷新表格
+            loadEmployeeTable();
+            
+            return false; // 防止表单默认提交
+        }
+        
+        function viewEmployee(employeeId) {
+            const employee = mockData.employees.find(emp => emp.id === employeeId);
+            if (!employee) {
+                alert('员工不存在');
+                return;
+            }
+            
+            // 创建查看模态框
+            const modalHtml = `
+                <div class="modal-overlay" id="employeeDetailModal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h2 class="modal-title">👤 员工详细信息</h2>
+                            <button class="modal-close" onclick="closeModal()">×</button>
+                        </div>
+                        
+                        <div class="modal-body">
+                            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 20px; margin-bottom: 30px;">
+                                <div style="text-align: center;">
+                                    <div style="width: 100px; height: 100px; background: linear-gradient(135deg, var(--secondary), #2980b9); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 15px; color: white; font-size: 40px; font-weight: bold;">
+                                        ${employee.name.charAt(0)}
+                                    </div>
+                                    <h3 style="margin: 0;">${employee.name}</h3>
+                                    <div style="color: var(--text-secondary);">${employee.position}</div>
+                                </div>
+                                
+                                <div>
+                                    <h3 style="margin-top: 0; color: var(--primary);">基本信息</h3>
+                                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;">
+                                        <div>
+                                            <div style="font-size: 12px; color: var(--text-secondary);">工号</div>
+                                            <div style="font-weight: bold;">${employee.id}</div>
+                                        </div>
+                                        <div>
+                                            <div style="font-size: 12px; color: var(--text-secondary);">部门</div>
+                                            <div><span style="display: inline-block; padding: 3px 8px; background-color: #3498db20; color: #3498db; border-radius: 4px; font-size: 12px; font-weight: bold;">${employee.department}</span></div>
+                                        </div>
+                                        <div>
+                                            <div style="font-size: 12px; color: var(--text-secondary);">班次</div>
+                                            <div><span style="display: inline-block; padding: 3px 8px; background-color: ${employee.shift === 'A' ? '#3498db20' : '#e74c3c20'}; color: ${employee.shift === 'A' ? '#3498db' : '#e74c3c'}; border-radius: 4px; font-size: 12px; font-weight: bold;">${employee.shift}班</span></div>
+                                        </div>
+                                        <div>
+                                            <div style="font-size: 12px; color: var(--text-secondary);">状态</div>
+                                            <div><span style="display: inline-block; padding: 3px 8px; background-color: ${employee.status === '在职' ? 'rgba(39, 174, 96, 0.1)' : 'rgba(231, 76, 60, 0.1)'}; color: ${employee.status === '在职' ? '#27ae60' : '#e74c3c'}; border-radius: 4px; font-size: 12px; font-weight: bold;">${employee.status}</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                                <div>
+                                    <h4 style="margin-top: 0; color: var(--primary);">联系信息</h4>
+                                    <div style="background-color: var(--bg-primary); padding: 15px; border-radius: 8px;">
+                                        <div style="margin-bottom: 10px;">
+                                            <div style="font-size: 12px; color: var(--text-secondary);">电话</div>
+                                            <div>${employee.phone || '未填写'}</div>
+                                        </div>
+                                        <div style="margin-bottom: 10px;">
+                                            <div style="font-size: 12px; color: var(--text-secondary);">邮箱</div>
+                                            <div>${employee.email || '未填写'}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div>
+                                    <h4 style="margin-top: 0; color: var(--primary);">其他信息</h4>
+                                    <div style="background-color: var(--bg-primary); padding: 15px; border-radius: 8px;">
+                                        <div style="margin-bottom: 10px;">
+                                            <div style="font-size: 12px; color: var(--text-secondary);">入职日期</div>
+                                            <div>${employee.hireDate}</div>
+                                        </div>
+                                        <div style="margin-bottom: 10px;">
+                                            <div style="font-size: 12px; color: var(--text-secondary);">籍贯</div>
+                                            <div>${(employee.originProvince || '') + (employee.originCity || '') || '未填写'}</div>
+                                        </div>
+                                        <div>
+                                            <div style="font-size: 12px; color: var(--text-secondary);">学历</div>
+                                            <div>${employee.education || '未填写'}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            ${employee.remark ? `
+                            <div style="margin-top: 20px;">
+                                <h4 style="margin-top: 0; color: var(--primary);">备注</h4>
+                                <div style="background-color: var(--bg-primary); padding: 15px; border-radius: 8px;">
+                                    ${employee.remark}
+                                </div>
+                            </div>
+                            ` : ''}
+                        </div>
+                        
+                        <div class="modal-footer">
+                            <button class="btn btn-secondary" onclick="editEmployee('${employee.id}'); closeModal();">
+                                ✏️ 编辑信息
+                            </button>
+                            <button class="btn btn-primary" onclick="closeModal()">
+                                关闭
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // 添加模态框到页面
+            const modalContainer = document.createElement('div');
+            modalContainer.innerHTML = modalHtml;
+            document.body.appendChild(modalContainer);
+            
+            // 添加关闭函数到全局
+            window.closeModal = function() {
+                document.getElementById('employeeDetailModal')?.remove();
+            };
+            
+            // 点击背景关闭
+            document.getElementById('employeeDetailModal').addEventListener('click', function(e) {
+                if (e.target.id === 'employeeDetailModal') {
+                    closeModal();
+                }
+            });
+        }
+        
+        function editEmployee(employeeId) {
+            const employee = mockData.employees.find(emp => emp.id === employeeId);
+            if (!employee) {
+                alert('员工不存在');
+                return;
+            }
+            
+            // 这里先简单提示，实际项目中应该打开编辑表单
+            const newName = prompt(`编辑员工 ${employee.name} 的姓名：`, employee.name);
+            if (newName !== null && newName.trim() !== '') {
+                employee.name = newName.trim();
+                showToast('员工信息已更新', 'success');
+                loadEmployeeTable();
+            }
+        }
+        
+        function deleteEmployee(employeeId) {
+            const employee = mockData.employees.find(emp => emp.id === employeeId);
+            if (!employee) {
+                alert('员工不存在');
+                return;
+            }
+            
+            if (confirm(`确定要删除员工 ${employee.name} (${employeeId}) 吗？\n此操作不可撤销！`)) {
+                // 从模拟数据中删除
+                const index = mockData.employees.findIndex(emp => emp.id === employeeId);
+                if (index > -1) {
+                    mockData.employees.splice(index, 1);
+                    showToast(`员工 ${employee.name} 已删除`, 'success');
+                    loadEmployeeTable(); // 刷新表格
+                }
+            }
+        }
+        
+        function exportEmployees() {
+            // 模拟导出功能
+            const dataStr = JSON.stringify(mockData.employees, null, 2);
+            const dataUri = 'data:application/json;charset=utf-8,'+ encodeURIComponent(dataStr);
+            
+            const exportFileDefaultName = `员工数据_${new Date().toISOString().split('T')[0]}.json`;
+            
+            const linkElement = document.createElement('a');
+            linkElement.setAttribute('href', dataUri);
+            linkElement.setAttribute('download', exportFileDefaultName);
+            linkElement.click();
+            
+            showToast('员工数据已导出为JSON文件', 'success');
+        }
+        
+        function importEmployees() {
+            // 简单模拟导入功能
+            const jsonData = prompt('请粘贴要导入的员工JSON数据：');
+            if (jsonData) {
+                try {
+                    const importedEmployees = JSON.parse(jsonData);
+                    if (Array.isArray(importedEmployees)) {
+                        importedEmployees.forEach(emp => {
+                            if (!mockData.employees.some(e => e.id === emp.id)) {
+                                mockData.employees.push(emp);
+                            }
+                        });
+                        showToast(`成功导入 ${importedEmployees.length} 条员工数据`, 'success');
+                        loadEmployeeTable();
+                    } else {
+                        alert('导入的数据格式不正确');
+                    }
+                } catch (e) {
+                    alert('JSON解析错误：' + e.message);
+                }
+            }
+        }
+        
+        // ==================== 其他模块函数 ====================
+        
+        function showAttendance() {
+            document.getElementById('contentArea').innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📅 考勤管理</h2>
+                        <div>
+                            <input type="date" id="attendanceDate" value="${new Date().toISOString().split('T')[0]}" 
+                                   class="form-control" style="width: 150px; display: inline-block; margin-right: 10px;">
+                            <button class="btn btn-primary" onclick="loadAttendanceData()">
+                                查询
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>日期</th>
+                                    <th>工号</th>
+                                    <th>姓名</th>
+                                    <th>部门</th>
+                                    <th>班次</th>
+                                    <th>状态</th>
+                                    <th>工时</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceTableBody">
+                                <!-- 考勤数据会通过JavaScript动态填充 -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div style="margin-top: 20px; text-align: center;">
+                        <button class="btn btn-primary" onclick="showAddAttendanceDialog()">
+                            ➕ 新增考勤记录
+                        </button>
+                        <button class="btn btn-secondary" onclick="importAttendance()" style="margin-left: 10px;">
+                            导入Excel
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            loadAttendanceData();
+        }
+        
+        function loadAttendanceData() {
+            // 简化的考勤数据加载
+            const tbody = document.getElementById('attendanceTableBody');
+            let html = '';
+            
+            mockData.attendance.forEach(record => {
+                let statusColor = '';
+                switch(record.status) {
+                    case '正常': statusColor = 'var(--success)'; break;
+                    case '迟到': 
+                    case '早退': statusColor = 'var(--warning)'; break;
+                    case '缺勤':
+                    case '请假': statusColor = 'var(--danger)'; break;
+                    default: statusColor = 'var(--text-secondary)';
+                }
+                
+                html += `
+                <tr>
+                    <td>${record.date}</td>
+                    <td>${record.employeeId}</td>
+                    <td>${record.name}</td>
+                    <td>${record.department || 'VM'}</td>
+                    <td>${record.shift}班</td>
+                    <td style="color: ${statusColor}; font-weight: bold;">${record.status}</td>
+                    <td>${record.hours}小时</td>
+                    <td>
+                        <button class="btn btn-primary" onclick="editAttendance('${record.employeeId}', '${record.date}')" style="padding: 4px 8px; font-size: 12px;">
+                            编辑
+                        </button>
+                    </td>
+                </tr>
+                `;
+            });
+            
+            tbody.innerHTML = html || `<tr><td colspan="8" style="text-align: center; padding: 40px; color: var(--text-secondary);">暂无考勤数据</td></tr>`;
+        }
+        
+        function showLeave() {
+            document.getElementById('contentArea').innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">📝 请假管理</h2>
+                        <button class="btn btn-primary" onclick="showLeaveApplicationForm()">
+                            📄 请假申请
+                        </button>
+                    </div>
+                    
+                    <!-- 选项卡 -->
+                    <div style="display: flex; border-bottom: 1px solid var(--border); margin-bottom: 20px;">
+                        <button id="tabPending" class="tab-btn active" onclick="switchLeaveTab('pending')" style="padding: 10px 20px; border: none; background: none; cursor: pointer; border-bottom: 2px solid var(--secondary);">
+                            待审批 (${mockData.leaveRequests.filter(req => req.status === '待审批').length})
+                        </button>
+                        <button id="tabApproved" class="tab-btn" onclick="switchLeaveTab('approved')" style="padding: 10px 20px; border: none; background: none; cursor: pointer;">
+                            已批准
+                        </button>
+                        <button id="tabAll" class="tab-btn" onclick="switchLeaveTab('all')" style="padding: 10px 20px; border: none; background: none; cursor: pointer;">
+                            全部记录
+                        </button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>请假单号</th>
+                                    <th>姓名</th>
+                                    <th>请假类型</th>
+                                    <th>开始时间</th>
+                                    <th>结束时间</th>
+                                    <th>状态</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaveTableBody">
+                                <!-- 请假数据会通过JavaScript动态填充 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            switchLeaveTab('pending');
+        }
+        
+        function switchLeaveTab(tab) {
+            // 更新选项卡样式
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.style.borderBottom = 'none');
+            document.getElementById(`tab${tab.charAt(0).toUpperCase() + tab.slice(1)}`).style.borderBottom = '2px solid var(--secondary)';
+            
+            // 过滤数据
+            let filteredData = [];
+            switch(tab) {
+                case 'pending':
+                    filteredData = mockData.leaveRequests.filter(req => req.status === '待审批');
+                    break;
+                case 'approved':
+                    filteredData = mockData.leaveRequests.filter(req => req.status === '已批准');
+                    break;
+                case 'all':
+                    filteredData = mockData.leaveRequests;
+                    break;
+            }
+            
+            // 渲染表格
+            const tbody = document.getElementById('leaveTableBody');
+            let html = '';
+            
+            if (filteredData.length === 0) {
+                html = `<tr><td colspan="7" style="text-align: center; padding: 40px; color: var(--text-secondary);">暂无数据</td></tr>`;
+            } else {
+                filteredData.forEach(leave => {
+                    let statusColor = '';
+                    switch(leave.status) {
+                        case '待审批': statusColor = 'var(--warning)'; break;
+                        case '已批准': statusColor = 'var(--success)'; break;
+                        case '已驳回': statusColor = 'var(--danger)'; break;
+                        default: statusColor = 'var(--text-secondary)';
+                    }
+                    
+                    html += `
+                    <tr>
+                        <td>${leave.id}</td>
+                        <td>${leave.name}</td>
+                        <td>${leave.type}</td>
+                        <td>${leave.startDate}</td>
+                        <td>${leave.endDate}</td>
+                        <td style="color: ${statusColor}; font-weight: bold;">${leave.status}</td>
+                        <td>
+                            ${leave.status === '待审批' ? `
+                            <button class="btn btn-primary" onclick="approveLeave('${leave.id}')" style="padding: 4px 8px; font-size: 12px; margin-right: 5px;">
+                                批准
+                            </button>
+                            <button class="btn btn-secondary" onclick="rejectLeave('${leave.id}')" style="padding: 4px 8px; font-size: 12px;">
+                                驳回
+                            </button>
+                            ` : `
+                            <button class="btn btn-primary" onclick="viewLeaveDetail('${leave.id}')" style="padding: 4px 8px; font-size: 12px;">
+                                查看
+                            </button>
+                            `}
+                        </td>
+                    </tr>
+                    `;
+                });
+            }
+            
+            tbody.innerHTML = html;
+        }
+        
+        function showGrapeChart() {
+            document.getElementById('contentArea').innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">🍇 葡萄图视图</h2>
+                        <div>
+                            <select id="employeeSelect" class="form-control" style="width: 200px; display: inline-block; margin-right: 10px;">
+                                <option value="">选择员工</option>
+                                ${mockData.employees.map(emp => `<option value="${emp.id}">${emp.name} (${emp.department})</option>`).join('')}
+                            </select>
+                            <input type="month" id="monthSelect" value="2025-01" class="form-control" style="width: 120px; display: inline-block; margin-right: 10px;">
+                            <button class="btn btn-primary" onclick="generateGrapeChart()">
+                                生成葡萄图
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin: 30px 0;">
+                        <h3>葡萄图说明</h3>
+                        <div style="display: flex; justify-content: center; gap: 20px; margin-top: 15px; flex-wrap: wrap;">
+                            <div style="display: flex; align-items: center;">
+                                <div style="width: 20px; height: 20px; background-color: #27ae60; border-radius: 50%; margin-right: 8px;"></div>
+                                <span>正常</span>
+                            </div>
+                            <div style="display: flex; align-items: center;">
+                                <div style="width: 20px; height: 20px; background-color: #e74c3c; border-radius: 50%; margin-right: 8px;"></div>
+                                <span>问题</span>
+                            </div>
+                            <div style="display: flex; align-items: center;">
+                                <div style="width: 20px; height: 20px; background-color: #bdc3c7; border-radius: 50%; margin-right: 8px;"></div>
+                                <span>休息</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="grapeChartContainer" style="min-height: 500px; display: flex; justify-content: center; align-items: center; background-color: var(--bg-primary); border-radius: 8px; margin: 20px 0;">
+                        <div style="text-align: center; color: var(--text-secondary);">
+                            <div style="font-size: 64px; margin-bottom: 20px;">🍇</div>
+                            <h3>请选择员工和月份生成葡萄图</h3>
+                            <p>这里将显示员工的月度考勤状况</p>
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button class="btn btn-primary" onclick="exportGrapeChart()">
+                            导出图表
+                        </button>
+                        <button class="btn btn-secondary" onclick="printGrapeChart()" style="margin-left: 10px;">
+                            打印
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function showIssues() {
+            document.getElementById('contentArea').innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">⚠️ 问题追踪</h2>
+                        <button class="btn btn-primary" onclick="reportNewIssue()">
+                            ➕ 报告问题
+                        </button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>问题ID</th>
+                                    <th>日期</th>
+                                    <th>位置</th>
+                                    <th>类型</th>
+                                    <th>责任人</th>
+                                    <th>状态</th>
+                                    <th>优先级</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="issuesTableBody">
+                                ${mockData.issues.map(issue => `
+                                <tr>
+                                    <td>${issue.id}</td>
+                                    <td>${issue.date}</td>
+                                    <td>${issue.location}</td>
+                                    <td>${issue.type}</td>
+                                    <td>${issue.person}</td>
+                                    <td><span style="color: ${issue.status === '已解决' ? 'var(--success)' : 'var(--warning)'}; font-weight: bold;">${issue.status}</span></td>
+                                    <td><span style="color: ${issue.priority === '高' ? 'var(--danger)' : issue.priority === '中' ? 'var(--warning)' : 'var(--info)'};">${issue.priority}</span></td>
+                                    <td>
+                                        <button class="btn btn-primary" onclick="viewIssueDetail('${issue.id}')" style="padding: 4px 8px; font-size: 12px;">
+                                            查看
+                                        </button>
+                                    </td>
+                                </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function showSkills() {
+            document.getElementById('contentArea').innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">🎯 技能培训</h2>
+                        <button class="btn btn-primary" onclick="addSkillTraining()">
+                            ➕ 添加培训
+                        </button>
+                    </div>
+                    
+                    <div style="text-align: center; padding: 50px; color: var(--text-secondary);">
+                        <div style="font-size: 64px; margin-bottom: 20px;">🎯</div>
+                        <h3>技能培训模块开发中</h3>
+                        <p>这里将显示员工技能矩阵和培训计划</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function showUserManagement() {
+            document.getElementById('contentArea').innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">👤 用户管理</h2>
+                        <button class="btn btn-primary" onclick="showAddUserDialog()" ${currentUser.role !== 'admin' ? 'disabled' : ''}>
+                            ➕ 添加用户
+                        </button>
+                    </div>
+                    
+                    <div style="text-align: center; padding: 50px; color: var(--text-secondary);">
+                        <div style="font-size: 64px; margin-bottom: 20px;">🔒</div>
+                        <h3>用户管理功能</h3>
+                        <p>仅管理员可见。这里将实现用户的增删改查和权限管理。</p>
+                        ${currentUser.role !== 'admin' ? '<p style="color: var(--danger); margin-top: 10px;">⚠️ 权限不足</p>' : ''}
+                    </div>
+                </div>
+            `;
+        }
+        
+        function showDefaultModule(moduleName) {
+            document.getElementById('contentArea').innerHTML = `
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">${moduleName}</h2>
+                    </div>
+                    <div style="text-align: center; padding: 50px; color: var(--text-secondary);">
+                        <div style="font-size: 64px; margin-bottom: 20px;">🛠️</div>
+                        <h3>${moduleName}模块开发中</h3>
+                        <p>对应Tkinter中的相关功能模块</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // ==================== 辅助函数 ====================
+        
+        function bindEvents() {
+            // 页面可见性变化
+            document.addEventListener('visibilitychange', function() {
+                if (!document.hidden) {
+                    // 页面重新获得焦点时检查登录状态
+                    checkLoginStatus();
+                }
+            });
+        }
+        
+        function showToast(message, type = 'success') {
+            // 创建提示元素
+            const toast = document.createElement('div');
+            toast.textContent = message;
+            toast.style.cssText = `
+                position: fixed;
+                top: 80px;
+                right: 20px;
+                background-color: ${type === 'success' ? '#27ae60' : '#e74c3c'};
+                color: white;
+                padding: 12px 20px;
+                border-radius: 6px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                z-index: 10000;
+                animation: slideIn 0.3s ease-out;
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // 3秒后移除
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease-out';
+                setTimeout(() => {
+                    if (toast.parentNode) {
+                        toast.parentNode.removeChild(toast);
+                    }
+                }, 300);
+            }, 3000);
+            
+            // 添加动画样式
+            if (!document.querySelector('#toastStyles')) {
+                const style = document.createElement('style');
+                style.id = 'toastStyles';
+                style.textContent = `
+                    @keyframes slideIn {
+                        from { transform: translateX(100%); opacity: 0; }
+                        to { transform: translateX(0); opacity: 1; }
+                    }
+                    @keyframes slideOut {
+                        from { transform: translateX(0); opacity: 1; }
+                        to { transform: translateX(100%); opacity: 0; }
+                    }
+                `;
+                document.head.appendChild(style);
+            }
+        }
+        
+        function logout() {
+            if (confirm('确定要退出系统吗？')) {
+                // 清除登录信息
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('fromLogin');
+                
+                // 跳转到登录页
+                window.location.href = 'login.html';
+            }
+        }
+        
+        // ==================== 演示函数 ====================
+        
+        function showAddAttendanceDialog() {
+            alert('这里将显示新增考勤记录表单');
+        }
+        
+        function editAttendance(employeeId, date) {
+            alert(`编辑考勤记录：${employeeId} - ${date}`);
+        }
+        
+        function importAttendance() {
+            alert('这里将打开文件选择器，导入Excel考勤数据');
+        }
+        
+        function showLeaveApplicationForm() {
+            alert('这里将显示请假申请表单\n包含请假单的各种字段');
+        }
+        
+        function approveLeave(leaveId) {
+            if (confirm(`批准请假单 ${leaveId}？`)) {
+                const leave = mockData.leaveRequests.find(l => l.id === leaveId);
+                if (leave) {
+                    leave.status = '已批准';
+                    showToast('请假单已批准', 'success');
+                    setTimeout(() => loadModule('leave'), 1000);
+                }
+            }
+        }
+        
+        function rejectLeave(leaveId) {
+            if (confirm(`驳回请假单 ${leaveId}？`)) {
+                const leave = mockData.leaveRequests.find(l => l.id === leaveId);
+                if (leave) {
+                    leave.status = '已驳回';
+                    showToast('请假单已驳回', 'success');
+                    setTimeout(() => loadModule('leave'), 1000);
+                }
+            }
+        }
+        
+        function viewLeaveDetail(leaveId) {
+            alert(`查看请假详情：${leaveId}`);
+        }
+        
+        function generateGrapeChart() {
+            const employeeId = document.getElementById('employeeSelect').value;
+            const month = document.getElementById('monthSelect').value;
+            
+            if (!employeeId) {
+                alert('请选择员工');
+                return;
+            }
+            
+            const container = document.getElementById('grapeChartContainer');
+            
+            // 模拟生成葡萄图
+            container.innerHTML = `
+                <div style="text-align: center; width: 100%;">
+                    <h3>${month} 月份葡萄图</h3>
+                    <p>员工：${employeeId}</p>
+                    <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 30px; max-width: 600px; margin-left: auto; margin-right: auto;">
+                        ${Array.from({length: 31}, (_, i) => {
+                            const day = i + 1;
+                            const statuses = ['normal', 'error', 'rest', 'warning'];
+                            const status = statuses[Math.floor(Math.random() * statuses.length)];
+                            
+                            const colors = {
+                                normal: '#27ae60',
+                                error: '#e74c3c',
+                                rest: '#bdc3c7',
+                                warning: '#f39c12'
+                            };
+                            
+                            return `
+                            <div style="width: 40px; height: 40px; border-radius: 50%; background-color: ${colors[status]}; 
+                                        display: flex; align-items: center; justify-content: center; color: white; 
+                                        font-weight: bold; cursor: pointer;" 
+                                 onclick="showDayDetail(${day}, '${status}')"
+                                 title="第${day}天 - ${status === 'normal' ? '正常' : status === 'error' ? '问题' : status === 'rest' ? '休息' : '警告'}">
+                                ${day}
+                            </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div style="margin-top: 30px; color: var(--text-secondary);">
+                        <p>点击任意日期查看详情</p>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function showDayDetail(day, status) {
+            alert(`第${day}天\n状态：${status === 'normal' ? '正常' : status === 'error' ? '问题' : status === 'rest' ? '休息' : '警告'}`);
+        }
+        
+        function exportGrapeChart() {
+            alert('这里将导出葡萄图为图片或PDF');
+        }
+        
+        function printGrapeChart() {
+            alert('这里将打印葡萄图');
+        }
+        
+        function reportNewIssue() {
+            alert('这里将显示问题报告表单');
+        }
+        
+        function viewIssueDetail(issueId) {
+            alert(`查看问题详情：${issueId}`);
+        }
+        
+        function addSkillTraining() {
+            alert('这里将显示添加培训计划的表单');
+        }
+        
+        function showAddUserDialog() {
+            if (currentUser.role !== 'admin') {
+                alert('只有管理员可以添加用户');
+                return;
+            }
+            alert('这里将显示添加用户的表单');
+        }
+    </script>
+</body>
+</html>
